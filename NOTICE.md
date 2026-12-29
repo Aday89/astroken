@@ -14,7 +14,7 @@ AstroKen мына жұмыстарды пайдаланады. Олардың л
 - [NASA JPL SBDB](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html): орбита, өлшем, альбедо, спектр класы.
 - [NASA CNEOS NHATS](https://cneos.jpl.nasa.gov/nhats/): барып-қайту Δv және миссия ұзақтығы.
 - [NASA/JPL CNEOS Close Approaches](https://ssd-api.jpl.nasa.gov/doc/cad.html): Жерге жақын өту күндері.
-- [SsODNet (IMCCE)](https://ssp.imcce.fr/webservices/ssodnet/), Berthier және т.б., 2023: спектр кластары мен альбедолар.
+- [SsODNet (IMCCE)](https://ssp.imcce.fr/webservices/ssodnet/), Berthier және т.б., 2023: спектр және түс кластары мен альбедолар.
 - [Yale Bright Star Catalogue](https://github.com/brettonw/YaleBrightStarCatalog): жұлдыздар.
 
 ## Есеп құралдары
