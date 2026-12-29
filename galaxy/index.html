@@ -5688,7 +5688,7 @@
     }
     function kep(M, e) { var E = e > 0.8 ? Math.PI : M; for (var k = 0; k < 8; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); return E; }
     function build(msg) {
-      var n = msg.n, raw = msg.el; AK.n = n; AK.names = msg.names; AK.cls = msg.cls; AK.cat = msg.cat; AK.slug = msg.slug;
+      var n = msg.n, raw = msg.el; AK.n = n; AK.names = msg.names; AK.cls = msg.cls; AK.cat = msg.cat; AK.slug = msg.slug; AK.tr = msg.tr || [];
       AK.el = new Float64Array(n * 9); AK.isCom = new Uint8Array(n);
       var col = new Float32Array(n * 3), c = new THREE.Color();
       for (var k = 0; k < n; k++) {
@@ -5820,14 +5820,14 @@
       var ob = document.getElementById('akOpen'); if (ob) ob.onclick = function (e) { e.stopPropagation(); window.parent.postMessage({ t: 'ak-open', slug: AK.slug[k] }, '*'); };
     }
     card.addEventListener('click', function (e) { e.stopPropagation(); });
-    var hoverT = 0;
+    var hoverT = 0, TRN = { kk: { obs: 'Өлшенген', ok: 'Сенімді болжам', low: 'Әлсіз болжам' }, en: { obs: 'measured', ok: 'confident prediction', low: 'weak prediction' } };
     window.addEventListener('pointermove', function (e) {
       if (viewMode !== 'solar' || !AK.n || e.pointerType === 'touch') { tip.style.display = 'none'; return; }
       var now = performance.now(); if (now - hoverT < 90) return; hoverT = now;
       if (e.target !== renderer.domElement) { tip.style.display = 'none'; return; }
       var k = pick(e.clientX, e.clientY, 7);
       if (k < 0) { tip.style.display = 'none'; return; }
-      tip.textContent = AK.names[k] + ' · ' + (CLN[L()][AK.cls[k]] || ''); tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; tip.style.display = 'block';
+      tip.textContent = AK.names[k] + ' · ' + (CLN[L()][AK.cls[k]] || '') + (TRN[L()][AK.tr[k]] ? ' · ' + TRN[L()][AK.tr[k]] : ''); tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; tip.style.display = 'block';
     });
     window.addEventListener('click', function (e) {
       if (viewMode !== 'solar' || !AK.n || e.target !== renderer.domElement || clickWasDrag(e)) return;

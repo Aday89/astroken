@@ -500,13 +500,13 @@ body.geon .pip{z-index:31}
 </section>
 <section id="pX" data-cat="ev">
   <h2>Болжамдарды нақты миссиялармен тексеру</h2>
-  <p class="note">Зонд барған алты дене бойынша AstroKen-нің класс жорамалдарын (тығыздық, су, металл үлесі) өлшенген мәнмен салыстырдық. Бұл ресурс есебінің негізін тексереді.</p>
+  <p class="note">Өлшенген алты астероид бойынша AstroKen-нің класс жорамалдарын (тығыздық, су, металл үлесі) салыстырдық. Бесеуіне зонд барған, ал Психеяға Psyche зонды 2029 жылы жетеді, сондықтан оның мәндері қашықтан бағаланған.</p>
   <div class="scroll"><table class="mtab vtab"><thead><tr><th>Дене · миссия</th><th>Класс</th><th>AstroKen жорамалы</th><th>Нақты өлшем</th><th>Нәтиже</th></tr></thead><tbody>
   <tr><td>Бенну · OSIRIS-REx</td><td>C</td><td>тығыздық 1,1–1,9 г/см³</td><td>1,19 г/см³; үлгіде сулы саз минералдары</td><td class="ok">✓ аралықта</td></tr>
   <tr><td>Рюгу · Hayabusa2</td><td>C</td><td>тығыздық 1,1–1,9 г/см³; су 2–20%</td><td>1,19 г/см³; үлгідегі су шамамен 7%</td><td class="ok">✓ аралықта</td></tr>
   <tr><td>Эрос · NEAR</td><td>S</td><td>тығыздық 2,0–3,3 г/см³</td><td>2,67 г/см³</td><td class="ok">✓ аралықта</td></tr>
   <tr><td>Дидим · DART</td><td>S</td><td>тығыздық 2,0–3,3 г/см³</td><td>~2,4 г/см³</td><td class="ok">✓ аралықта</td></tr>
-  <tr><td>Психея · Psyche</td><td>M</td><td>тығыздық 3,5–5,3 г/см³; металл 30–90%</td><td>~3,9 г/см³; металл 30–60% (бағалау)</td><td class="ok">✓ аралықта</td></tr>
+  <tr><td>Психея · зонд әлі жеткен жоқ</td><td>M</td><td>тығыздық 3,5–5,3 г/см³; металл 30–90%</td><td>~3,9 г/см³; металл 30–60% (бағалау)</td><td class="ok">✓ аралықта</td></tr>
   <tr><td>Итокава · Hayabusa</td><td>S</td><td>тығыздық 2,0–3,3 г/см³</td><td>1,9 г/см³ (бос үйінді, кеуектілігі ~40%)</td><td class="no">✗ сәл төмен</td></tr>
   </tbody></table></div>
   <div class="verdict">6 дененің 5-еуі жорамал аралығына түсті. Итокава бос үйінді болғандықтан, S класының төменгі шегін 1,8 г/см³-ге түсіру керек.</div>
@@ -642,7 +642,7 @@ body.geon .pip{z-index:31}
     <li>Су мен металл үлесі — класқа тән орташа мән, сондықтан паспортта мин–макс аралық көрсетіледі (жоғарғы шегі төменгісінен 10–60 есе көп болуы мүмкін).</li>
     <li>M класы метеориттер бойынша «темір» деп алынған, бірақ Психея сияқты денелер металл мен тастың қоспасы болуы мүмкін.</li>
     <li>Траектория бір айналымдық тура жол: гравитациялық маневр есептелмейді, сондықтан алыс нысандарға уақыт пен Δv жоғары бағаланады.</li>
-    <li>Ресурс жорамалдары алты зонд барған денеде тексерілді (5/6 сәйкес, «Нақты дәлелдер» бөлімін қараңыз). ЖИ класс моделін осы денелерде бөлек тексеру — келесі қадам.</li>
+    <li>Ресурс жорамалдары өлшенген алты астероидта тексерілді (5/6 сәйкес, «Нақты дәлелдер» бөлімін қараңыз). ЖИ класс моделін осы денелерде бөлек тексеру — келесі қадам.</li>
     <li>Троялықтар мен алыс денелердің құрамы популяция бойынша бағаланған.</li>
   </ul>
 </section>
@@ -1353,10 +1353,14 @@ function galMission(jd,D,v){const G=GMIS,on=!!MIS;[G.path,G.tgt,G.ship,G.dots].f
  const q=toS(tf(jd));G.tL.textContent='◎ '+(MIS.T.t==='row'?String(rows[MIS.T.k][0]).replace(/ \(.*\)/,''):MIS.T.t==='pl'?PL[MIS.T.i].n.replace(/ \(.*\)/,''):'Нысан');project(new THREE.Vector3(q[0],q[1],q[2]),G.tL)}
 
 // ---------- panel ----------
+// how far to trust a composition class: spectrum, prediction from albedo, or a weak prediction
+const TIER={obs:'Өлшенген',ok:'Сенімді болжам',low:'Әлсіз болжам'};
+function tier(r){return r[12]==='obs'?'obs':r[12]==='ai+'&&/[CS]/.test(r[11])&&r[13]>=.6?'ok':/^(ai\+?|est)$/.test(r[12])?'low':''}
+const tierTag=r=>{const t=tier(r);return t?`<em class="tier t-${t}">${TIER[t]}</em>`:''};
 function passport(k){
  const r=rows[k],c=CL[r[11]],pd=r[20];
  const srcTxt=r[12]==='obs'?'Класы спектрмен расталған':r[12]==='comet'?'Комета: ядросы мұз бен шаңнан тұрады':r[12]==='est'?'Класы бағаланған: осы топтағы денелерге тән құрам':
-  `ЖИ болжамы · сенімділігі ${Math.round(r[13]*100)}% · ${r[12]==='ai+'?'орбита мен альбедо бойынша':'тек орбита бойынша (альбедо өлшенбеген)'}`;
+  `ЖИ болжамы · модельдің өз бағасы ${Math.round(r[13]*100)}% · ${r[12]==='ai+'?'орбита мен альбедо бойынша':'тек орбита бойынша (альбедо өлшенбеген)'}`;
  const per=Math.pow(r[1],1.5);
  const dTxt=r[9]==null?'—':(r[9]<1?fmt(r[9]*1000)+' м':fmt(r[9],2)+' км')+(r[21]?'':' (баға)');
  const mass=r[9]==null?null:4/3*Math.PI*Math.pow(r[9]*500,3)*({C:1.3,S:2.7,X:2.5,M:4.5,COM:0.6,I:1.9}[r[11]])*1000;
@@ -1366,8 +1370,8 @@ function passport(k){
  const reach=r[16]==null?'Қазіргі зымырандармен оған барып-қайту тым қиын (NASA тізімінде жоқ).':
   `Оған жету ${r[16]<6?'<b>өте оңай</b>':r[16]<9?'<b>орташа</b>':'<b>қиын</b>, көп отын керек'} (Δv ${fmt(r[16],1)} км/с), барып-қайту миссиясы шамамен ${fmt(r[17])} күн.`;
  const RG=resRange(r);
- const sure=r[12]==='ai'||r[12]==='ai+'?(r[13]<0.6?' Құрамы — ЖИ болжамы, сенімділігі төмен: телескоппен тексеру керек.':' Құрамы — ЖИ болжамы.'):r[12]==='obs'?' Құрамы телескоппен (спектрмен) расталған.':'';
- $('pass').innerHTML=`<span class="badge"><i class="dot" style="background:${c.c}"></i>${esc(c.n)}</span>
+ const sure=r[12]==='ai'||r[12]==='ai+'?(tier(r)==='low'?' Құрамы — ЖИ болжамы, әлсіз: алдымен телескоппен тексеру керек.':' Құрамы — ЖИ болжамы: сенімді, бірақ телескоппен расталмаған.'):r[12]==='obs'?' Құрамы телескоппен (спектрмен) расталған.':'';
+ $('pass').innerHTML=`<span class="badge"><i class="dot" style="background:${c.c}"></i>${esc(c.n)}${tierTag(r)}</span>
  <h3>${esc(r[0])}</h3>
  <p class="sum">${what} ${reach}${sure}</p>
  <div class="src">${esc(srcTxt)}</div>
@@ -1462,7 +1466,7 @@ cv.addEventListener('pointerleave',()=>{hoverQ=null;$('tip').hidden=true});
 let hoverT=0;
 function hover(t){if(!hoverQ||!N||t-hoverT<120)return;hoverT=t;const [mx,my]=hoverQ;const k=nearest(mx,my,10),tip=$('tip');
  if(k<0){tip.hidden=true;cv.style.cursor='grab';return}
- const r=rows[k];tip.innerHTML=`<b>${esc(FAMK[k]?FAMK[k].kz:r[0].replace(/^\d+\s+/,''))}</b>${esc(CAT[r[22]])} · ${esc(CL[r[11]].n)}${r[12]==='ai'||r[12]==='ai+'?' · ЖИ '+Math.round(r[13]*100)+'%':''} · басыңыз`;
+ const r=rows[k];tip.innerHTML=`<b>${esc(FAMK[k]?FAMK[k].kz:r[0].replace(/^\d+\s+/,''))}</b>${esc(CAT[r[22]])} · ${esc(CL[r[11]].n)}${tier(r)?' · '+TIER[tier(r)]:''} · басыңыз`;
  tip.style.left=mx+'px';tip.style.top=my+'px';tip.hidden=false;cv.style.cursor='pointer'}
 
 // ---------- load ----------
@@ -1541,11 +1545,11 @@ const CASES=[
   risk:'Кішкентай нысандардың құрамы тек орбита бойынша болжанады (бұл әлсіз болжам), көбінің диаметрі өлшенбеген. Ұсталатын масса аз болғандықтан табыс та шектеулі.',
   pro:'ta',src:[['Gizmodo','https://gizmodo.com/nasa-backed-startup-to-try-ingenious-asteroid-mining-idea-just-bag-it-2000735650'],['Starlust','https://starlust.org/this-private-space-company-wants-to-bag-a-100-ton-asteroid-and-bring-it-closer-to-earth-for-mining/'],['AccessNewswire','https://www.accessnewswire.com/newsroom/en/aerospace-and-defense/transastra-secures-5m-to-scale-asteroid-capture-technology-with-nasa-and-priv-1077114']]},
  {id:'kp',co:'Karman+',fl:'АҚШ',
-  mis:'Астероидтан су өндіріп, орбитадағы спутниктерге отын ретінде сату. K+ Mission 1: Апофиске технология демонстрациясы, ұшыру 2028 жылдың ортасы (2027-ден ауысты). Апофис 2029 ж. 13 сәуірде Жерден ~32 000 км өтеді.',
+  mis:'Астероидтан су өндіріп, орбитадағы спутниктерге отын ретінде сату. Mission 1: C-типті астероидқа ұшыру 2028 ж., реголитті Жер орбитасына 2029 ж. әкелу. Mission 2: ұшыру 2029 ж., суды клиенттерге 2030–2031 ж. жеткізу.',
   money:'$20 млн seed (2025 ж. ақпан)',
-  tgt:'Апофис (99942), диаметрі ~340 м. Компанияның өзі: «S-типті, құрғақ», ал коммерциялық өндіріс үшін су бар C-типті нысанды қалайды.',
-  risk:'Апофисте сатуға болатын су жоқ (S-типті): Karman+-тың су бизнесі үшін бұл тек демонстрация. Ұшыру бір рет кешіктірілді, ал Апофис терезесі 2029 жылға байланған.',
-  pro:'w',src:[['karmanplus.com','https://www.karmanplus.com/k-mission-1-99942-apophis/'],['TechCrunch, 2025','https://techcrunch.com/2025/02/19/karman-digs-up-20m-to-build-an-asteroid-mining-autonomous-spacecraft']]},
+  tgt:'C-типті астероид. Компания атауын әлі жарияламаған: «расталған соң айтамыз». Ертерек жоспарда (2026 ж. шілде) Апофис тұрған.',
+  risk:'Нысан әлі аталмаған, ал алғашқы су екінші миссиядан ғана күтіледі. Жоспар бұрын да өзгерген: Апофис C-типті астероидқа ауыстырылды.',
+  pro:'w',src:[['karmanplus.com','https://karmanplus.com/missions'],['TechCrunch, 2025','https://techcrunch.com/2025/02/19/karman-digs-up-20m-to-build-an-asteroid-mining-autonomous-spacecraft']]},
  {id:'amc',co:'Asteroid Mining Corp.',fl:'Ұлыбритания',
   mis:'SCAR-E: алты аяқты (гексапод), өрмелейтін барлау роботы; дөңгелекті ровер бара алмайтын кратерлерге түсе алады. ispace-пен Айға миссия туралы келісім (2024 ж. 9 қазан): мерзімі жоспар мен қаржы келісілгенде белгіленеді.',
   money:'≈ $1 млн (pre-seed). Series A сомасы: —',
@@ -1562,7 +1566,7 @@ const CASES=[
 const kPick={
  af:()=>{const c=[];for(let k=0;k<N;k++){const r=rows[k];if(r[11]==='M'&&r[16]!=null&&r[19]>0)c.push([r[16]-(r[12]==='obs'?.5:0),k])}return c.sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1])},
  ta:()=>{const c=[];for(let k=0;k<N;k++){const r=rows[k];if(r[9]!=null&&r[9]<=0.02&&r[16]!=null&&r[11]!=='COM')c.push([r[16]-(r[11]==='C'?.6:0),k])}return c.sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1])},
- kp:()=>{const k=rows.findIndex(r=>r[20]==='99942'||/Apophis/.test(r[0]));const w=kPick.water();return k>=0?[k,...w.slice(0,2)]:w.slice(0,3)},
+ kp:()=>kPick.water().slice(0,3),
  water:()=>{const c=[];for(let k=0;k<N;k++){const r=rows[k];if(r[11]==='C'&&r[16]!=null&&r[18]>0&&(r[12]==='obs'||r[13]>=.6))c.push([r[18]/(r[16]*r[16]),k])}return c.sort((a,b)=>b[0]-a[0]).map(x=>x[1])},
  amc:()=>['moon'],
  os:()=>{const c=[];for(let k=0;k<N;k++){const r=rows[k];if((r[12]==='ai'||r[12]==='ai+')&&r[13]<.6&&r[16]!=null){const res=(r[18]||0)*3+(r[19]||0);if(res>0)c.push([res/(r[16]*r[16]),k])}}return c.sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1])}};
@@ -1622,7 +1626,7 @@ $('aPro').addEventListener('change',proApply);
 // ---------- AI tutor: Claude answers in Kazakh from the selected body's data ----------
 let tutorFn=null;
 (async()=>{try{const s=await claude.use('sample');if(s){tutorFn=s;document.body.classList.add('has-tutor')}}catch(e){}})();
-function tutorCtx(k){const r=rows[k];return `Нысан: ${r[0]}. Класы: ${CL[r[11]].n}. Құрамы туралы дерек көзі: ${r[12]==='obs'?'спектрмен расталған':r[12]==='comet'?'комета':'ЖИ болжамы, сенімділігі '+Math.round(r[13]*100)+'%'}. Диаметр: ${r[9]!=null?fmt(r[9],3)+' км':'белгісіз'}. Бағаланған су: ${tons(r[18])}. Бағаланған Fe-Ni металы: ${tons(r[19])}. Ұшуға қажет Δv: ${r[16]!=null?fmt(r[16],2)+' км/с':'NHATS тізімінде жоқ'}. Барып-қайту миссиясы: ${r[17]!=null?fmt(r[17])+' күн':'—'}. Орбита: a=${fmt(r[1],3)} AU, e=${fmt(r[2],3)}, i=${fmt(r[3],1)}°. Жер орбитасына ең жақын (MOID): ${r[14]!=null?fmt(r[14]*149.6,2)+' млн км':'—'}. Қауіпті (PHA): ${r[15]?'иә':'жоқ'}.`}
+function tutorCtx(k){const r=rows[k];return `Нысан: ${r[0]}. Класы: ${CL[r[11]].n}. Құрамы туралы дерек көзі: ${r[12]==='obs'?'спектрмен расталған':r[12]==='comet'?'комета':'ЖИ болжамы ('+TIER[tier(r)]+'), модельдің өз бағасы '+Math.round(r[13]*100)+'%'}. Диаметр: ${r[9]!=null?fmt(r[9],3)+' км':'белгісіз'}. Бағаланған су: ${tons(r[18])}. Бағаланған Fe-Ni металы: ${tons(r[19])}. Ұшуға қажет Δv: ${r[16]!=null?fmt(r[16],2)+' км/с':'NHATS тізімінде жоқ'}. Барып-қайту миссиясы: ${r[17]!=null?fmt(r[17])+' күн':'—'}. Орбита: a=${fmt(r[1],3)} AU, e=${fmt(r[2],3)}, i=${fmt(r[3],1)}°. Жер орбитасына ең жақын (MOID): ${r[14]!=null?fmt(r[14]*149.6,2)+' млн км':'—'}. Қауіпті (PHA): ${r[15]?'иә':'жоқ'}.`}
 async function askTutor(q){
  const out=$('tOut');if(!tutorFn||(sel<0&&selP==null)||!q.trim())return;out.textContent='Ойланып жатыр…';$('tGo').disabled=true;
  const prompt=`Сен AstroKen ғарыш ресурстарын барлау платформасының ЖИ-талдаушысысың. Пайдаланушыға (талдаушы, инвестор, инженер) ${document.body.classList.contains('en')?'ағылшын тілінде (answer in English)':'қазақ тілінде'}, нақты әрі қысқа (ең көбі 120 сөз) жауап бер. Төмендегі деректерге ғана сүйен, сандарды өзгертпе. Дерек жоқ болса, оны ашық айт. Markdown белгілерін қолданба, жай мәтін жаз.\n\nДЕРЕКТЕР: ${curCtx()}\n\nСҰРАҚ: ${q}`;
@@ -2661,7 +2665,7 @@ const RCSS=`.mat td{text-align:left!important;vertical-align:top}.mat td:first-c
 body{font:14px/1.5 Inter,system-ui,sans-serif;color:#111;background:#fff;max-width:820px;margin:28px auto;padding:0 22px}
 header{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:16px;font-size:13px}header b{font-size:18px}
 h3{font-size:26px;margin:6px 0 8px}h4{font-size:15.5px;margin:18px 0 6px;border-top:1px solid #ddd;padding-top:12px}h5{font-size:14px;margin:12px 0 4px}
-.badge{font-weight:600;font-size:13px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.badge{font-weight:600;font-size:13px}.tier{font-style:normal;font-size:12px;border:1px solid #777;border-radius:99px;padding:1px 8px;margin-left:8px}.tier.t-low{border-style:dashed}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .src,.note,.rg,small{color:#555;font-size:12.5px}.conf{height:6px;background:#eee;border-radius:3px;margin:4px 0 10px}.conf i{display:block;height:100%}
 .res2{display:flex;gap:12px;flex-wrap:wrap}.res2 div{border:1px solid #ddd;border-radius:8px;padding:8px 12px;flex:1}.res2 b{display:block;font-size:18px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:6px 0}dt{color:#555}dd{margin:0;text-align:right}
@@ -2771,9 +2775,9 @@ document.getElementById('mwB').addEventListener('click',()=>setOn(true));
 document.getElementById('geLng').addEventListener('click',()=>{const b=document.getElementById('lng'),l0=lang();if(b)b.click();let n=0;const go=()=>{if(lang()===l0&&n++<60){setTimeout(go,150);return}post({t:'ak-lang',l:lang()});document.getElementById('geLng').textContent=lang()==='en'?'ҚАЗ':'EN'};setTimeout(go,150)});
 const send=()=>{if(sent||!fr||typeof rows==='undefined'||!rows||!rows.length)return;sent=true;
  ix=[];rev=new Int32Array(rows.length).fill(-1);rows.forEach((r,k)=>{if(r[1]>0&&r[2]<0.99&&r[2]>=0){rev[k]=ix.length;ix.push(k)}});
- const n=ix.length,el=new Float64Array(n*7),names=[],cls=[],cat=[],slug=[],dim=new Float32Array(n),dia=new Float32Array(n),col={};for(const k in CL)col[k]=CL[k].c;
- ix.forEach((k,j)=>{const r=rows[k];for(let q=0;q<7;q++)el[j*7+q]=+r[q+1]||0;names.push(FAMK[k]?FAMK[k].kz:String(r[0]).trim());cls.push(r[11]);cat.push(r[22]);slug.push(aSlug(r));dim[j]=r[12]==='ai'?Math.max(.4,.22+.6*r[13]):1;dia[j]=r[9]>0?r[9]:(r[8]!=null?1329/Math.sqrt(.14)*Math.pow(10,-r[8]/5):1)});
- f.contentWindow.postMessage({t:'ak-data',n,el,names,cls,cat,slug,dim,dia,col},'*',[el.buffer,dim.buffer,dia.buffer]);
+ const n=ix.length,el=new Float64Array(n*7),names=[],cls=[],cat=[],slug=[],tr=[],dim=new Float32Array(n),dia=new Float32Array(n),col={};for(const k in CL)col[k]=CL[k].c;
+ ix.forEach((k,j)=>{const r=rows[k];for(let q=0;q<7;q++)el[j*7+q]=+r[q+1]||0;names.push(FAMK[k]?FAMK[k].kz:String(r[0]).trim());cls.push(r[11]);cat.push(r[22]);slug.push(aSlug(r));tr.push(tier(r));dim[j]=r[12]==='ai'?Math.max(.4,.22+.6*r[13]):1;dia[j]=r[9]>0?r[9]:(r[8]!=null?1329/Math.sqrt(.14)*Math.pow(10,-r[8]/5):1)});
+ f.contentWindow.postMessage({t:'ak-data',n,el,names,cls,cat,slug,tr,dim,dia,col},'*',[el.buffer,dim.buffer,dia.buffer]);
  if(typeof MIS!=='undefined'&&MIS)geTraj(MIS);const hk=hashK();if(hk>=0&&rev[hk]>=0)post({t:'ak-sel',i:rev[hk]})};
 function geTraj(m){if(!fr)return;const fl=L=>{if(!L||!L.pts)return null;const a=[];L.pts.forEach(p=>a.push(p[0],p[1],p[2]));return a};post({t:'ak-traj',out:m?fl(m.out):null,back:m?fl(m.back):null})}
 let quiet=false;
@@ -3019,7 +3023,7 @@ const sect=k=>{const I=info(k),r=I.r,c=cls(r[11]),D=document.createElement('deta
   h+=`<p>${I.V.c===c?(I.obs?'Ұқсастық тексеруі шын класты дұрыс тапты.':'Ұқсастық тексеруі де осы класты көрсетеді.'):(I.obs?'Ұқсастық тексеруі бұл жолы қателесті.':'Ұқсастық тексеруі басқа класты көрсетеді, сондықтан алдымен телескоппен қарау керек.')} <span>Ең жақындары:</span> ${I.L.slice(0,3).map(p=>esc(nm(p.k))).join(', ')}.</p>`}
  else h+='<p>Альбедо (бетінің жарықты шағылуы) өлшенбеген, сондықтан болжам тек орбита мен жарықтыққа сүйенеді. Алдымен альбедоны өлшеу керек.</p>';
  h+=`<p>Модель қай белгіге көбірек қарайды:</p><div class="aib">${m.imp.map((v,i)=>[v,fn[i]]).sort((a,b)=>b[0]-a[0]).map(([v,n])=>`<span>${n}</span><i><b style="width:${v/mx*100}%"></b></i><em>${Math.round(v*100)}%</em>`).join('')}</div>`;
- if(!I.obs)h+=`<p><b>${prec(r,MD)}%</b> <span>тексеруде модель осындай жауап бергенде дұрыс болған үлес.</span>${r[12]==='ai'?' <span>Мұндай болжам әлсіз: оны телескоппен тексеру керек.</span>':''}</p>`;
+ if(!I.obs)h+=`<p><b>${prec(r,MD)}%</b> <span>тексеруде модель осындай жауап бергенде дұрыс болған үлес.</span>${tier(r)==='low'?' <span>Мұндай болжам әлсіз: оны телескоппен тексеру керек.</span>':''}</p>`;
  if(I.V){const q=check();h+=`<p class="note"><span>Ұқсастық тексеруі негізгі модельден (Random Forest) бөлек жұмыс істейді. Расталған астероидтарда дәлдігі:</span> <b>${q.ok}/${q.n}</b>. <span>Металға бай топты ол таба алмайды:</span> <b>${q.x[0]}/${q.x[1]}</b>.</p>`}
  D.innerHTML=h;return D};
 let busy=0;const add=()=>{const P=$('pass');if(!MD||selP!=null||!usable(sel)||P.querySelector('.aiw')||!P.querySelector('.pact'))return;const s=sect(sel),b=P.querySelector('.sum');if(b)b.after(s);else P.append(s)};
@@ -3145,7 +3149,7 @@ function scenes(k){const r=rows[k],n=nmOf(k),C=r[11],wat=r[18]>0,res=wat?r[18]:r
  const L=[
  {d:8,h:'Құс жолы галактикасы',p:'Біздің Күн осындағы жүздеген миллиард жұлдыздың бірі.',go(){stage(false);gp({t:'ak-view',v:'galaxy'})}},
  {d:12,h:'Күн жүйесі',p:'NASA каталогындағы астероидтар мен кометалар өз орбитасымен қозғалады.',f:()=>[[fmt(43503),'Жерге жақын нысан']],go(){stage(false);gp({t:'ak-view',v:'solar'})}},
- {d:11,h:n,p:kind+' '+(r[12]==='obs'?'Класы телескоппен расталған.':'Класы бағаланған, телескоппен тексеру керек.')+(shpOf(k)?' 3D пішіні нақты, NASA моделі.':' 3D пішіні шартты.'),f:()=>[[dTx,'диаметрі'],[tons(res),wat?'су, орташа баға':'металл, орташа баға'],[fmt(r[16],1)+' км/с','барып-қайту Δv, NASA']],go(){stage(false);FM.m=null;if(sel!==k||selP!=null)select(k);else gp({t:'ak-sel',i:FM.gi});gp({t:'ak-view',v:'hero'})}},
+ {d:11,h:n,p:kind+' '+(r[12]==='obs'?'Класы телескоппен расталған.':tier(r)==='ok'?'Класы — ЖИ-дің сенімді болжамы, телескоппен расталмаған.':'Класы бағаланған, телескоппен тексеру керек.')+(shpOf(k)?' 3D пішіні нақты, NASA моделі.':' 3D пішіні шартты.'),f:()=>[[dTx,'диаметрі'],[tons(res),wat?'су, орташа баға':'металл, орташа баға'],[fmt(r[16],1)+' км/с','барып-қайту Δv, NASA']],go(){stage(false);FM.m=null;if(sel!==k||selP!=null)select(k);else gp({t:'ak-sel',i:FM.gi});gp({t:'ak-view',v:'hero'})}},
  AIX.scene(k,()=>{stage(false);if(sel!==k||selP!=null)select(k);gp({t:'ak-view',v:'scan',i:FM.gi})}),
  {d:11,h:'Ұшу жолы есептелді',p:'Қызғылт сары сызық — нысанға, көгілдір сызық — Жерге қайту жолы.',f:()=>{const m=FM.m;return m?[[jdStr(m.out.jd),'ұшыру күні'],[fmt(m.out.tof)+' күн','барар жол'],[fmt(m.out.dep+m.out.capDv+(m.back?m.back.dv:0),1)+' км/с','барлық Δv, біздің есеп']]:[]},go(){stage(false);const m=mission();if(!m)return next();const o=m.out;gp({t:'ak-sel',i:FM.gi});jump(o.jd+4,Math.max(5,(o.tof+(m.back?m.back.tof+m.back.jd-o.ja:0))/10));setTimeout(()=>gp({t:'ak-view',v:'traj'}),160)}},
  {d:FX.LEN,lv:1,h:'Робот жолға шықты',p:'Кеме осы нысанның тартылысы мен жарығына қарай жобаланған.',go(){const m=mission();if(!m)return next();stage(true);jump(m.out.jd-.7,0);FX.lift()}}].filter(Boolean);
@@ -3178,6 +3182,37 @@ F2.querySelector('.fseg').addEventListener('click',e=>{const b=e.target.closest(
 $('fAg').addEventListener('click',()=>go(0));AIX.wire({F2,FM,filmStart,canFilm});$('fAll').addEventListener('click',filmStop);
 $('fRep').addEventListener('click',()=>{filmStop();const b=document.querySelector('.pact [data-a="rep"]');if(b)b.click()});
 $('fRob').addEventListener('click',()=>{filmStop();openLab()});
+// ---------- v29: guided route for a first visit: asteroid, mission, cost, report ----------
+{const J=document.createElement('section');J.className='jt';J.hidden=true;J.setAttribute('aria-label','1 минуттық таныстыру');view.appendChild(J);
+let i=-1,K=-1,run=0,m=null;const n43=43503,tcnt=()=>{const c={obs:0,ok:0,low:0};for(let k=0;k<Math.min(n43,rows.length);k++){const t=tier(rows[k]);if(t)c[t]++}return c};
+const pill=t=>`<em class="tier t-${t}">${TIER[t]}</em>`,ref=()=>document.querySelectorAll('.jhl').forEach(e=>e.classList.remove('jhl')),hl=q=>{ref();const e=document.querySelector(q);if(!e)return;e.classList.add('jhl');if(innerWidth>860)e.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})};
+const cost=()=>missionCost(designRule(envOf(m.T,m),m),m,false),fact=L=>`<dl>${L.map(([a,b])=>`<div><dt>${b}</dt><dd>${a}</dd></div>`).join('')}</dl>`;
+// the camera request only lands once the 3D frame has finished selecting the body, so it is sent twice
+const hero=()=>[200,2600].forEach(t=>setTimeout(()=>{if(i===0||i===3)gp({t:'ak-view',v:'hero'})},t));
+const S=[
+ {h:'Астероид таңдаймыз',b(){const r=rows[K],c=tcnt();return `<p><b>${esc(nmOf(K))}</b> <span>суға бай астероид. Құрамының қасында оған қаншалықты сенуге болатыны жазылады:</span></p>
+  <ul><li>${pill('obs')}<span>класы телескоппен расталған</span><b>${fmt(c.obs)}</b></li><li>${pill('ok')}<span>альбедосы белгілі, модель дәлдігі 88%</span><b>${fmt(c.ok)}</b></li><li>${pill('low')}<span>алдымен телескоппен тексеру керек</span><b>${fmt(c.low)}</b></li></ul>`},
+  go(){hero();hl('#pass .badge')}},
+ {h:'Миссияны есептейміз',b(){const o=m.out,b=m.back;return `<p>Қызғылт сары сызық — нысанға, көгілдір сызық — Жерге қайту жолы.</p>`+fact([[jdStr(o.jd),'ұшыру күні'],[fmt(((b?b.ja:o.ja)-o.jd)/365.25,1)+' <span>жыл</span>',b?'ұшырудан оралғанға дейін':'жету уақыты'],[fmt(o.dep+o.capDv+(b?b.dv:0),1)+' <span>км/с</span>','барлық Δv, біздің есеп']])},
+  go(){const o=m.out,b=m.back;if(MIS!==m){showMission(m);if($('mOut'))$('mOut').innerHTML=missionHtml(m)}jump(o.jd+4,Math.max(5,(o.tof+(b?b.tof+b.jd-o.ja:0))/14));setTimeout(()=>{if(i===1)gp({t:'ak-view',v:'traj'})},160);hl('#mOut dl')}},
+ {h:'Құнын бағалаймыз',b(){const c=cost(),R=CREF.osiris.t,L=c.rows.slice(0,2);return `<p class="big">${fM(c.lo)} – ${fM(c.hi)}</p>`+fact(L.map(r=>[`${fM(r.lo)} – ${fM(r.hi)}`,/^Зымыран/.test(r.k)?'зымыран':'робот']))+(String(rows[K][20])==='101955'&&c.lo<=R&&R<=c.hi?`<p><span>NASA-ның Беннуге ұшқан OSIRIS-REx миссиясы 1,02 млрд $ тұрды, ол осы аралыққа кіреді.</span></p>`:'')+'<p class="note">Тұжырымдама кезеңіндегі баға, дәлдігі шамамен ±50%.</p>'},
+  go(){ref()}},
+ {h:'Есепті аламыз',b:()=>'<p>Құрамы, траекториясы, роботы мен құны бір PDF-ке жиналады. Оны жүктеп алуға немесе басып шығаруға болады.</p>',go(){hero();hl('#pass .pact [data-a="rep"]')}}];
+const draw=()=>{const s=S[i],last=i===S.length-1;J.innerHTML=`<div class="jh"><span>${i+1} / ${S.length}</span><button type="button" data-j="x" aria-label="Жабу">${ic.x}</button></div><div class="jb" aria-live="polite"><h2>${s.h}</h2>${s.b()}</div><div class="jn">${i?'<button type="button" data-j="b">Артқа</button>':''}<button type="button" class="pri" data-j="${last?'r':'n'}">${last?'Есепті ашу':'Келесі'}</button></div>`;const p=J.querySelector('.pri');p.focus({preventScroll:true})};
+const go=x=>{i=x;draw();S[x].go()};
+const stop=()=>{if(i<0)return;i=-1;J.hidden=true;ref();document.body.classList.remove('touring');gp({t:'ak-film',on:false,shift:0});spd=20;if(sel>=0&&selP==null)gp({t:'ak-sel',i:FM.map(sel)})};
+const start=()=>{K=rows.findIndex(r=>String(r[20])==='101955');if(K<0||!canFilm(K))return;run++;if(FM.on)filmStop();if(!$('lab').hidden)$('labX').click();O.hidden=true;intro.hidden=true;document.body.classList.remove('opening');document.body.classList.add('touring');scrollTo(0,0);
+ if(sel!==K||selP!=null||!$('mOut'))select(K);gp({t:'ak-film',on:true,shift:0});i=0;J.hidden=false;J.innerHTML='<p class="note">Есептеліп жатыр…</p>';const q=run;
+ setTimeout(()=>{if(q!==run||i<0)return;m=planMission({t:'row',k:K});if(!m){stop();return}go(0)},60)};
+J.addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(!b)return;const a=b.dataset.j;if(a==='n')go(i+1);else if(a==='b')go(i-1);else{stop();if(a==='r'){const R=document.querySelector('.pact [data-a="rep"]');if(R)R.click()}}});
+document.addEventListener('keydown',e=>{if(i<0)return;if(e.key==='Escape'){e.stopImmediatePropagation();stop()}else if(e.key==='ArrowRight'&&i<S.length-1&&m)go(i+1);else if(e.key==='ArrowLeft'&&i>0)go(i-1)},true);
+// leaving Bennu ends the route: the steps describe only that asteroid
+{const s1=select;select=function(k){if(i>=0&&k!==K)stop();return s1.apply(this,arguments)};const p1=selectPlanet;selectPlanet=function(){stop();return p1.apply(this,arguments)}}
+const b=document.createElement('button');b.type='button';b.id='oTour';b.disabled=true;b.textContent='1 минуттық таныстыру';$('oFilm').after(b);b.addEventListener('click',start);
+// a #tour link can start before the 3D frame is up: repeat the camera request once it is
+addEventListener('message',e=>{if(i>=0&&e.source===document.getElementById('geF').contentWindow&&e.data&&e.data.t==='ak-ready')setTimeout(()=>{if(i<0)return;gp({t:'ak-film',on:true,shift:0});gp({t:'ak-view',v:i===1?'traj':'hero'})},1500)});
+const byHash=()=>{if(/^#tour$/.test(location.hash))start()};
+{const w=setInterval(()=>{if($('oFilm').disabled)return;clearInterval(w);b.disabled=false;byHash()},300)}addEventListener('hashchange',byHash)}
 document.addEventListener('keydown',e=>{if(!FM.on)return;if(e.key==='Escape'){e.stopImmediatePropagation();filmStop()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();if(FM.i<FM.sc.length)toggle()}else if(e.key==='ArrowRight'&&FM.i<FM.sc.length)next();else if(e.key==='ArrowLeft'&&FM.i>0)go(Math.min(FM.i,FM.sc.length)-1)},true);
 // the robot designer shows one robot only: computing its mission must not reopen the small window
 const _oLab=openLab;openLab=function(...a){const p=_oLab.apply(this,a),h=()=>{if(!$('lab').hidden){PIP.lab=1;PIP.on=false;PIP.el.hidden=true}};h();Promise.resolve(p).then(h,()=>{});return p};
@@ -3272,6 +3307,22 @@ body.opening .crb,body.filming .crb{display:none}
 .cab .r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.cab .r1 b{font-size:14px;font-weight:600}.cab .r1>:last-child{white-space:nowrap}
 .cab .trk{position:relative;display:block;height:10px}.cab .trk::before{content:"";position:absolute;left:4px;right:0;top:4.5px;height:1px;background:var(--line)}.cab .trk i{position:absolute;top:50%;border-radius:50%;transform:translate(-50%,-50%)}.cab .ea{left:5px;width:10px;height:10px;background:#4f9dff}.cab .mo{width:5px;height:5px;background:#e8ecf4}.cab .as{width:8px;height:8px;box-shadow:0 0 0 2px var(--panel)}
 .cab .mr{width:100%;margin:4px 0 10px}.cab .note{margin:4px 0 12px;font-size:12px}
+</style>
+<style>
+/* v29: confidence label, guided route */
+.tier{font-style:normal;font-weight:600;font-size:12px;line-height:1;padding:4px 8px;border-radius:999px;white-space:nowrap;border:1px solid}
+.tier.t-obs{color:#7fe0b0;border-color:#3f9a72;background:#0f2c22}.tier.t-ok{color:#a9c6ff;border-color:#4a6db8;background:#13234a}.tier.t-low{color:#ffc27a;border-color:#a8712c;border-style:dashed;background:#2c1f0c}
+#pass>.badge{flex-wrap:wrap;padding:4px 5px 4px 10px}#pass>.badge:not(:has(.tier)){padding-right:10px}
+.jt{position:absolute;left:16px;bottom:16px;z-index:33;width:min(430px,calc(100% - 32px));box-sizing:border-box;background:#0b1020f2;border:1px solid #2c3a5e;border-radius:16px;padding:14px 18px 16px;color:#e9edf6;font:15px/1.5 Inter,sans-serif}
+.jt[hidden]{display:none}.jh{display:flex;justify-content:space-between;align-items:center;color:#aeb8cf;font-size:13px;font-variant-numeric:tabular-nums}.jh button{width:44px;height:44px;margin:-8px -12px -8px 0;background:none;border:0;color:#c9d2e6;cursor:pointer}.jh svg{width:16px;height:16px}
+.jt h2{font:700 24px/1.15 Rubik,Inter,sans-serif;margin:2px 0 8px}.jt p{margin:0 0 10px}.jt .big{font:700 27px/1.2 Rubik,sans-serif;font-variant-numeric:tabular-nums}.jt p.note{font-size:13px;color:#aeb8cf}
+.jt ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.jt li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13.5px;line-height:1.35}.jt li b{font-variant-numeric:tabular-nums}
+.jt dl{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 12px}.jt dl div{display:flex;flex-direction:column-reverse}.jt dt,.jt dd{text-align:left}.jt dt{color:#aeb8cf;font-size:13px}.jt dd{margin:0;font:600 18px/1.25 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.jn{display:flex;gap:8px;justify-content:flex-end}.jn button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #2c3a5e;background:#162042;color:#e9edf6;font:600 15px Inter,sans-serif;cursor:pointer}.jn .pri{background:var(--sel);border-color:var(--sel);color:#1a0610}
+.jhl{outline:2px solid var(--sel);outline-offset:4px}
+@media(min-width:1100px){.open .obt{flex-wrap:nowrap;width:max-content}}
+body.touring .gebar{visibility:hidden}
+@media(max-width:860px){.jt{left:8px;right:8px;bottom:8px;width:auto;padding:10px 14px 12px;font-size:14px}.jt h2{font-size:20px}.jt li{grid-template-columns:auto minmax(0,1fr)}.jt li span{grid-column:1/-1;grid-row:2}.jt li b{text-align:right}.jt ul{gap:6px}body.touring .pip{display:none}body.touring .view{height:86svh}}
 </style>
 </body>
 </html>
